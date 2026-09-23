@@ -35,14 +35,19 @@ unsigned long telemetrySeq = 0;
 // that forces this back to safe values on timeout.
 struct ControlState {
   unsigned long seq = 0;
-  int throttle = 0;    // 0-1000
-  int yaw = 500;        // 0-1000, 500 = center
+  int throttle = 0;
+  int yaw = 500;
   int pitch = 500;
   int roll = 500;
   bool armed = false;
   bool emergencyStop = false;
   unsigned long lastValidPacketMillis = 0;
 };
+
+
+bool systemArmed = false;
+bool failSafeActive = false;
+const unsigned long FAILSAFE_TIMEOUT_MS = 500;
 
 ControlState controlState;
 
@@ -112,8 +117,8 @@ void sendTelemetry(WiFiClient& c, const ControlState& state) {
   String payload = "SEQ=" + String(telemetrySeq++) +
                     ",V=" + String(placeholderVoltage, 2) +
                     ",B=" + String(placeholderPercent) +
-                    ",ARM=" + String(state.armed ? 1 : 0) +
-                    ",FS=" + String(state.emergencyStop ? 1 : 0) +
+                    ",ARM=" + String(systemArmed ? 1 : 0) +
+                    ",FS=" + String(failSafeActive ? 1 : 0) +
                     ",UP=" + String(uptime);
                     
   String checksum = computeChecksum(payload);
@@ -201,6 +206,57 @@ bool parseControlPacket(const String& line, ControlState& outState) {
   return true;
 }
 
+/**
+ * מיישם את כל לוגיקת הבטיחות: watchdog, ARM gating, ו-emergency stop.
+ * זו נקודת האמת היחידה - הפלט הסופי (מה שבעתיד יישלח ל-FC) עובר
+ * תמיד דרך הפונקציה הזו, אף פעם לא ישירות מ-controlState הגולמי.
+ */
+void applySafetyLogic(ControlState& state) {
+  unsigned long now = millis();
+  unsigned long sinceLastPacket = now - state.lastValidPacketMillis;
+
+  if (sinceLastPacket > FAILSAFE_TIMEOUT_MS) {
+    if (!failSafeActive) {
+      Serial.println("!!! FAIL-SAFE: no valid packets - forcing safe state");
+    }
+    failSafeActive = true;
+  } else {
+    failSafeActive = false;
+  }
+
+  if (state.emergencyStop) {
+    systemArmed = false;
+    state.throttle = 0;
+    state.yaw = 500;
+    state.pitch = 500;
+    state.roll = 500;
+    return;
+  }
+
+  if (failSafeActive) {
+    systemArmed = false;
+    state.throttle = 0;
+    state.yaw = 500;
+    state.pitch = 500;
+    state.roll = 500;
+    return;
+  }
+
+
+  if (state.armed && !systemArmed) {
+    if (state.throttle <= 10) { 
+      systemArmed = true;
+      Serial.println(">>> ARMED");
+    } else {
+      Serial.println("XXX ARM REJECTED - throttle not at zero");
+    }
+  }
+
+  if (!state.armed && systemArmed) {
+    systemArmed = false;
+    Serial.println("<<< DISARMED");
+  }
+}
 void loop() {
   if (!client || !client.connected()) {
     WiFiClient newClient = server.accept();
@@ -219,6 +275,7 @@ void loop() {
       ControlState parsed;
       if (parseControlPacket(line, parsed)) {
         controlState = parsed;
+        applySafetyLogic(controlState);
         packetsReceived++;
 
         Serial.print("OK  SEQ=");
@@ -245,6 +302,10 @@ void loop() {
 
   // Send telemetry at a fixed rate, independent of control packet
   // reception - this is effectively our heartbeat back to the phone.
+  // מריצים את לוגיקת הבטיחות בכל סיבוב, גם בלי חבילה חדשה -
+  // זה מה שתופס ניתוק תקשורת בזמן אמת, לא רק כשמגיעה חבילה.
+  applySafetyLogic(controlState);
+
   if (client && client.connected()) {
     unsigned long now = millis();
     if (now - lastTelemetryMillis >= TELEMETRY_INTERVAL_MS) {
