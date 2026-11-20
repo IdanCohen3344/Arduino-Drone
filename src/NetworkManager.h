@@ -10,6 +10,6 @@ extern WiFiClient client;
 void networkSetup();
 
 
-void networkHandleConnection();
+bool networkHandleConnection(bool recentlyActive);
 
 #endif

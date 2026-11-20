@@ -14,6 +14,7 @@ private:
   float _kp, _ki, _kd;
   float _prevError = 0;
   float _iTerm = 0;
+  bool  _hasPrev = false;   // false right after reset(): no valid previous error yet
 };
 
 #endif

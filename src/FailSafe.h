@@ -10,4 +10,8 @@ extern bool failSafeActive;
 
 void applySafetyLogic(ControlState& state);
 
+// Disarm immediately (IMU failure, tilt limit...). The app must send ARM=0 and
+// then ARM=1 again before the drone can be re-armed.
+void disarmSystem(const char* reason);
+
 #endif
