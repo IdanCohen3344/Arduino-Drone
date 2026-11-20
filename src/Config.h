@@ -9,7 +9,7 @@ constexpr bool    MOTOR_ENABLED[4]  = {true, true, true, true};
 
 constexpr int PULSE_STOP     = 1000; 
 constexpr int PULSE_IDLE     = 1100;  
-constexpr int PULSE_HARD_CAP = 1300;  // test limit - raise it (e.g. 1800) only when you are ready to fly
+constexpr int PULSE_HARD_CAP = 1400;  // test limit - raise it (e.g. 1800) only when you are ready to fly
 
 static_assert(PULSE_IDLE <= PULSE_HARD_CAP, "PULSE_IDLE above hard cap");
 
@@ -97,7 +97,7 @@ constexpr unsigned long ESC_CAL_LOW_TIME_MS    = 8000;
 // ================= Debug (serial, 10Hz) - set all to 0 for flight =================
 #define DEBUG_PRINT_ANGLES 0   // Kalman angle + accel-only angle (Serial Plotter friendly)
 #define DEBUG_PRINT_RATES  0   // gyro rates
-#define DEBUG_PRINT_MOTORS 1   // the 4 ESC pulses
+#define DEBUG_PRINT_MOTORS 0   // the 4 ESC pulses
 #define DEBUG_PRINT_TIMING 0   // longest loop time per second (shows if WiFi stalls the loop)
 
 #endif
