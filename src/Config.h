@@ -9,7 +9,7 @@ constexpr bool    MOTOR_ENABLED[4]  = {true, true, true, true};
 
 constexpr int PULSE_STOP     = 1000; 
 constexpr int PULSE_IDLE     = 1100;  
-constexpr int PULSE_HARD_CAP = 1200;  // test limit - raise it (e.g. 1800) only when you are ready to fly
+constexpr int PULSE_HARD_CAP = 1300;  // test limit - raise it (e.g. 1800) only when you are ready to fly
 
 static_assert(PULSE_IDLE <= PULSE_HARD_CAP, "PULSE_IDLE above hard cap");
 
