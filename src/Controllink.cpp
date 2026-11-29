@@ -6,7 +6,7 @@
 
 static const unsigned long TELEMETRY_PERIOD_MS = 100;  
 static const size_t MAX_LINE_LENGTH = 128;
-static const int MAX_BYTES_PER_UPDATE = 32;
+static const int MAX_BYTES_PER_UPDATE = 128;
 
 #if DEBUG_PRINT_TIMING
 static uint32_t maxConnUs = 0, maxReadUs = 0, maxTelUs = 0;
@@ -22,17 +22,18 @@ void ControlLink::update(ControlState& state) {
 #if DEBUG_PRINT_TIMING
   uint32_t t0 = micros();
 #endif
-  bool recentlyActive = millis() - state.lastValidPacketMillis <= 500;
-  bool connected = networkHandleConnection(recentlyActive);
+  bool connected = networkHandleConnection();
 #if DEBUG_PRINT_TIMING
   uint32_t t1 = micros();
   if (t1 - t0 > maxConnUs) maxConnUs = t1 - t0;
 #endif
 
   if (!connected) {
+    state.linkConnected = false;
     _line = "";
     return;
   }
+  state.linkConnected = true;
 
 #if DEBUG_PRINT_TIMING
   uint32_t t2 = micros();

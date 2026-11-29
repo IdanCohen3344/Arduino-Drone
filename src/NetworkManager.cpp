@@ -9,8 +9,6 @@ WiFiServer server(TCP_PORT);
 WiFiClient client;
 
 static bool wasConnected = false;
-static unsigned long lastConnectionCheckMs = 0;
-static const unsigned long CONNECTION_CHECK_PERIOD_MS = 250;
 
 void networkSetup() {
   Serial.println("Starting WiFi Access Point...");
@@ -38,15 +36,7 @@ void networkSetup() {
   Serial.println("TCP server listening for a connection...");
 }
 
-bool networkHandleConnection(bool recentlyActive) {
-  unsigned long now = millis();
-
-  if (wasConnected && (recentlyActive ||
-      now - lastConnectionCheckMs < CONNECTION_CHECK_PERIOD_MS)) {
-    return true;
-  }
-
-  lastConnectionCheckMs = now;
+bool networkHandleConnection() {
   if (!client || !client.connected()) {
     WiFiClient newClient = server.accept();
     if (newClient) {

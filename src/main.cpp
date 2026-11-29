@@ -18,7 +18,6 @@ static ControlLink       controlLink;
 static ControlState      state;
 
 static uint32_t loopTimer = 0;
-static uint32_t lastNetworkUs = 0;
 
 static void haltForever(const char* msg) {
   Serial.println(msg);
@@ -89,8 +88,7 @@ void setup() {
   controlLink.begin();
 
   Serial.println("Ready.");
-  loopTimer     = micros();
-  lastNetworkUs = loopTimer;
+  loopTimer = micros();
 }
 
 void loop() {
@@ -105,10 +103,7 @@ void loop() {
     attitude.update(imu, dt);
   }
 
-  if (nowUs - lastNetworkUs >= NETWORK_PERIOD_US) {
-    lastNetworkUs = nowUs;
-    controlLink.update(state);
-  }
+  controlLink.update(state);
 
   // ---- 3. safety, then control ----
   applySafetyLogic(state);

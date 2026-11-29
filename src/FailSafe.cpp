@@ -3,7 +3,7 @@
 bool systemArmed = false;
 bool failSafeActive = false;
 
-static const unsigned long FAILSAFE_TIMEOUT_MS = 500;
+static const unsigned long FAILSAFE_TIMEOUT_MS = 250;
 
 // After a fail-safe / emergency stop / forced disarm the drone must NOT re-arm by itself
 // when the link comes back with ARM=1 still set: the app has to send ARM=0 first.
@@ -35,7 +35,7 @@ void applySafetyLogic(ControlState& state) {
   unsigned long now = millis();
   unsigned long sinceLastPacket = now - state.lastValidPacketMillis;
 
-  bool timedOut = sinceLastPacket > FAILSAFE_TIMEOUT_MS;
+  bool timedOut = !state.linkConnected || sinceLastPacket > FAILSAFE_TIMEOUT_MS;
   if (timedOut && !failSafeActive) {
     Serial.println("!!! FAIL-SAFE: no valid packets - forcing safe state");
   }
@@ -44,6 +44,11 @@ void applySafetyLogic(ControlState& state) {
   if (state.emergencyStop || failSafeActive) {
     disarmSystem(state.emergencyStop ? "emergency stop" : "fail-safe");
     centerInputs(state);
+    if (state.emergencyStop && !state.armed) {
+      state.emergencyStop = false;
+      rearmBlocked = false;
+      armRejectPrinted = false;
+    }
     return;
   }
 

@@ -35,7 +35,6 @@ constexpr float TILT_CUTOFF_DEG  = 75.0f;                              // beyond
 
 // ================= Loop =================
 constexpr uint32_t LOOP_TIME_US     = 4000;   // 250Hz control loop
-constexpr uint32_t NETWORK_PERIOD_US = 20000; // WiFi is polled at 50Hz
 constexpr bool     TELEMETRY_ENABLED = false; // disable if the WiFi transmit path stalls the control loop
 
 // ================= PID (rate mode) =================

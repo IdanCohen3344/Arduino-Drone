@@ -69,7 +69,9 @@ bool parseControlPacket(const String& line, ControlState& outState) {
   outState.pitch = (int)p;
   outState.roll = (int)r;
   outState.armed = (a == 1);
-  outState.emergencyStop = (es == 1);
+  if (es == 1) {
+    outState.emergencyStop = true;
+  }
   outState.lastValidPacketMillis = millis();
 
   return true;

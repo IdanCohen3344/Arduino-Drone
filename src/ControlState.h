@@ -10,6 +10,7 @@ struct ControlState {
   int roll = 500;
   bool armed = false;          
   bool emergencyStop = false;
+  bool linkConnected = false;
   unsigned long lastValidPacketMillis = 0;
 };
 
