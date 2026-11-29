@@ -13,6 +13,8 @@ public:
 private:
   String _line;
   unsigned long _lastTelemetryMs = 0;
+  bool _connected = false;
+  unsigned long _lastConnCheckMs = 0;
 };
 
 #endif

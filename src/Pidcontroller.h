@@ -8,8 +8,8 @@ public:
 
   float update(float error, float dt);
 
-  void reset();
-
+void reset();
+void resetIntegral() { _iTerm = 0; }
 private:
   float _kp, _ki, _kd;
   float _prevError = 0;

@@ -43,15 +43,19 @@ static void printMotors(unsigned long periodMs) {
 #if DEBUG_PRINT_TIMING
 static void printTiming(float dt) {
   static float maxDt = 0;
+  static uint16_t loops = 0;
   static unsigned long last = 0;
+  loops++;
   if (dt > maxDt) maxDt = dt;
   unsigned long now = millis();
   if (now - last < 1000) return;
   last = now;
   Serial.print("Loop max: ");
   Serial.print(maxDt * 1000.0f, 1);
-  Serial.println(" ms");
+  Serial.print(" ms, loops/s: ");
+  Serial.println(loops);
   maxDt = 0;
+  loops = 0;
 }
 #endif
 
@@ -103,7 +107,11 @@ void loop() {
     attitude.update(imu, dt);
   }
 
-  controlLink.update(state);
+  static uint32_t lastNetUs = 0;
+  if (nowUs - lastNetUs >= NET_PERIOD_US) {
+    lastNetUs = nowUs;
+    controlLink.update(state);
+  }
 
   // ---- 3. safety, then control ----
   applySafetyLogic(state);

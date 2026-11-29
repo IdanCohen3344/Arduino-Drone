@@ -32,13 +32,15 @@ constexpr float P_ANGLE_ROLL     = 2.0f;                               // (deg/s
 constexpr float P_ANGLE_PITCH    = P_ANGLE_ROLL;
 constexpr float ANGLE_RATE_LIMIT = 150.0f;                             // max deg/s requested by the angle loop
 constexpr float TILT_CUTOFF_DEG  = 75.0f;                              // beyond this in angle mode -> disarm (crash / flip)
+constexpr uint32_t NET_PERIOD_US = 100000;   // network service at 10 Hz
 
 // ================= Loop =================
 constexpr uint32_t LOOP_TIME_US     = 4000;   // 250Hz control loop
 constexpr bool     TELEMETRY_ENABLED = false; // disable if the WiFi transmit path stalls the control loop
 
 // ================= PID (rate mode) =================
-constexpr float PID_LIMIT = 400.0f;
+constexpr float PID_LIMIT = 100.0f;
+constexpr int   I_ACTIVE_THROTTLE = 450; 
 
 constexpr float P_RATE_ROLL = 0.6f;
 constexpr float I_RATE_ROLL = 3.5f;
@@ -72,7 +74,7 @@ constexpr float ACC_VALID_MAX_G = 1.3f;
 // Level trim (replaces accel calibration): put the drone on a flat surface, read the angle
 // from the serial monitor (DEBUG_PRINT_ANGLES) and enter that value here.
 constexpr float ANGLE_TRIM_ROLL_DEG  = 0.8f;
-constexpr float ANGLE_TRIM_PITCH_DEG = 2.2f;
+constexpr float ANGLE_TRIM_PITCH_DEG = 2.8f;
 
 // ================= Motor mixer =================
 constexpr int8_t MIX[4][3] = {
@@ -96,7 +98,7 @@ constexpr unsigned long ESC_CAL_LOW_TIME_MS    = 8000;
 // ================= Debug (serial, 10Hz) - set all to 0 for flight =================
 #define DEBUG_PRINT_ANGLES 0   // Kalman angle + accel-only angle (Serial Plotter friendly)
 #define DEBUG_PRINT_RATES  0   // gyro rates
-#define DEBUG_PRINT_MOTORS 0   // the 4 ESC pulses
+#define DEBUG_PRINT_MOTORS 1   // the 4 ESC pulses
 #define DEBUG_PRINT_TIMING 0   // longest loop time per second (shows if WiFi stalls the loop)
 
 #endif

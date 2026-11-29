@@ -37,15 +37,15 @@ void networkSetup() {
 }
 
 bool networkHandleConnection() {
-  if (!client || !client.connected()) {
+  bool isConnected = client && client.connected();   // one round trip instead of two
+  if (!isConnected) {
     WiFiClient newClient = server.accept();
     if (newClient) {
       client = newClient;
       Serial.println(">>> Phone connected!");
+      isConnected = true;
     }
   }
-
-  bool isConnected = client && client.connected();
   if (wasConnected && !isConnected) {
     Serial.println("<<< Phone disconnected.");
   }

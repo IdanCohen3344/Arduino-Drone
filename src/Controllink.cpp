@@ -6,7 +6,7 @@
 
 static const unsigned long TELEMETRY_PERIOD_MS = 100;  
 static const size_t MAX_LINE_LENGTH = 128;
-static const int MAX_BYTES_PER_UPDATE = 128;
+static const int MAX_BYTES_PER_UPDATE = 512;
 
 #if DEBUG_PRINT_TIMING
 static uint32_t maxConnUs = 0, maxReadUs = 0, maxTelUs = 0;
@@ -19,17 +19,25 @@ void ControlLink::begin() {
 }
 
 void ControlLink::update(ControlState& state) {
+  unsigned long nowMs = millis();
+
 #if DEBUG_PRINT_TIMING
   uint32_t t0 = micros();
 #endif
-  bool connected = networkHandleConnection();
+  // The connection check costs round trips to the ESP32, so only do it while not
+  // connected, or when no valid packet has arrived for a while (failsafe covers the gap).
+  bool linkStale = (nowMs - state.lastValidPacketMillis) > 500;
+  if (!_connected || (linkStale && nowMs - _lastConnCheckMs >= 1000)) {
+    _lastConnCheckMs = nowMs;
+    _connected = networkHandleConnection();
+  }
 #if DEBUG_PRINT_TIMING
   uint32_t t1 = micros();
   if (t1 - t0 > maxConnUs) maxConnUs = t1 - t0;
 #endif
 
-  if (!connected) {
-    state.linkConnected = false;
+  state.linkConnected = _connected;
+  if (!_connected) {
     _line = "";
     return;
   }

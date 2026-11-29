@@ -47,7 +47,11 @@ void FlightController::update(const ControlState& state, const Imu& imu,
     desiredRatePitch = RATE_SCALE * (state.pitch - APP_CENTER);
   }
   float desiredRateYaw = RATE_SCALE * (state.yaw - APP_CENTER);
-
+ if (state.throttle < I_ACTIVE_THROTTLE) {
+    _pidRoll.resetIntegral();
+    _pidPitch.resetIntegral();
+    _pidYaw.resetIntegral();
+  }
   // ---- inner loop: rate PID ----
   float inputRoll  = _pidRoll.update(desiredRateRoll   - imu.roll(),  dt);
   float inputPitch = _pidPitch.update(desiredRatePitch - imu.pitch(), dt);
