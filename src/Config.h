@@ -98,7 +98,7 @@ constexpr unsigned long ESC_CAL_LOW_TIME_MS    = 8000;
 // ================= Debug (serial, 10Hz) - set all to 0 for flight =================
 #define DEBUG_PRINT_ANGLES 0   // Kalman angle + accel-only angle (Serial Plotter friendly)
 #define DEBUG_PRINT_RATES  0   // gyro rates
-#define DEBUG_PRINT_MOTORS 1   // the 4 ESC pulses
+#define DEBUG_PRINT_MOTORS 0   // the 4 ESC pulses
 #define DEBUG_PRINT_TIMING 0   // longest loop time per second (shows if WiFi stalls the loop)
 
 #endif
